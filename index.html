@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KnapsackAlgo — Fractional Knapsack Visualizer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050A0E; --bg2: #0A1520; --bg3: #0F1E30;
+      --teal: #00C9A7; --teal2: #00E8C2;
+      --blue: #0A84FF; --amber: #FFB020; --rose: #FF4F6B;
+      --white: #EEF4FF; --muted: #6B85A0;
+      --border: rgba(0,201,167,0.12); --card: rgba(10,21,32,0.9);
+      --mono: 'DM Mono', monospace; --head: 'Bebas Neue', sans-serif; --body: 'Nunito', sans-serif;
+    }
+    *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+    html { scroll-behavior:smooth; }
+    body { font-family:var(--body); background:var(--bg); color:var(--white); min-height:100vh; overflow-x:hidden; }
+    body::before { content:''; position:fixed; inset:0; background-image:linear-gradient(rgba(0,201,167,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,201,167,0.03) 1px,transparent 1px); background-size:40px 40px; pointer-events:none; z-index:0; }
+    .glow-orb { position:fixed; width:700px; height:700px; border-radius:50%; background:radial-gradient(circle,rgba(0,201,167,0.07) 0%,transparent 65%); top:-200px; left:50%; transform:translateX(-50%); pointer-events:none; z-index:0; }
+    nav { position:sticky; top:0; z-index:100; background:rgba(5,10,14,0.88); backdrop-filter:blur(18px); border-bottom:1px solid var(--border); padding:0 48px; display:flex; align-items:center; justify-content:space-between; height:62px; }
+    .nav-logo { font-family:var(--head); font-size:22px; letter-spacing:2px; color:var(--white); display:flex; align-items:center; gap:10px; }
+    .nav-logo .dot { width:8px; height:8px; border-radius:50%; background:var(--teal); animation:blink 2.4s ease-in-out infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+    .nav-links { display:flex; gap:36px; }
+    .nav-links a { font-family:var(--mono); font-size:11px; color:var(--muted); text-decoration:none; letter-spacing:1px; transition:color 0.2s; cursor:pointer; text-transform:uppercase; }
+    .nav-links a:hover { color:var(--teal); }
+    .nav-pill { font-family:var(--mono); font-size:11px; background:rgba(0,201,167,0.1); border:1px solid rgba(0,201,167,0.25); color:var(--teal); padding:6px 16px; border-radius:100px; letter-spacing:1px; }
+    .hero { position:relative; z-index:1; padding:90px 48px 80px; max-width:1100px; margin:0 auto; }
+    .hero-eyebrow { display:inline-flex; align-items:center; gap:10px; font-family:var(--mono); font-size:11px; color:var(--teal); letter-spacing:2px; margin-bottom:28px; text-transform:uppercase; }
+    .hero-eyebrow::before { content:''; display:inline-block; width:24px; height:1px; background:var(--teal); flex-shrink:0; }
+    h1 { font-family:var(--head); font-size:clamp(64px,9vw,110px); line-height:0.92; letter-spacing:3px; margin-bottom:28px; }
+    .t1 { color:var(--white); display:block; }
+    .t2 { display:block; -webkit-text-stroke:1.5px var(--teal); color:transparent; }
+    .hero-desc { font-size:16px; color:var(--muted); max-width:520px; line-height:1.75; margin-bottom:44px; font-weight:600; }
+    .hero-ctas { display:flex; gap:14px; flex-wrap:wrap; }
+    .cta-primary { background:var(--teal); color:var(--bg); border:none; border-radius:8px; padding:14px 32px; font-family:var(--mono); font-size:13px; font-weight:500; cursor:pointer; transition:all 0.2s; letter-spacing:0.5px; }
+    .cta-primary:hover { background:var(--teal2); transform:translateY(-2px); box-shadow:0 8px 30px rgba(0,201,167,0.3); }
+    .cta-secondary { background:transparent; color:var(--white); border:1px solid rgba(255,255,255,0.15); border-radius:8px; padding:14px 32px; font-family:var(--mono); font-size:13px; cursor:pointer; transition:all 0.2s; letter-spacing:0.5px; }
+    .cta-secondary:hover { border-color:var(--teal); color:var(--teal); }
+    .hero-stats { display:flex; gap:0; margin-top:60px; border-top:1px solid var(--border); padding-top:40px; }
+    .hero-stat { flex:1; padding-right:32px; }
+    .hero-stat+.hero-stat { border-left:1px solid var(--border); padding-left:32px; padding-right:32px; }
+    .hero-stat-val { font-family:var(--head); font-size:42px; letter-spacing:2px; color:var(--teal); line-height:1; margin-bottom:6px; }
+    .hero-stat-lbl { font-size:12px; color:var(--muted); font-family:var(--mono); letter-spacing:1px; }
+    .section { position:relative; z-index:1; padding:72px 48px; max-width:1100px; margin:0 auto; }
+    .sec-label { font-family:var(--mono); font-size:11px; color:var(--teal); letter-spacing:2.5px; text-transform:uppercase; margin-bottom:10px; display:flex; align-items:center; gap:10px; }
+    .sec-label::before { content:''; width:20px; height:1px; background:var(--teal); }
+    .sec-title { font-family:var(--head); font-size:44px; letter-spacing:2px; color:var(--white); margin-bottom:8px; line-height:1; }
+    .sec-desc { font-size:14px; color:var(--muted); max-width:520px; line-height:1.75; }
+    .divider { border:none; border-top:1px solid var(--border); margin:0 48px; }
+    .vis-panel { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:32px; margin-bottom:24px; position:relative; overflow:hidden; }
+    .vis-panel::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,var(--teal),transparent); }
+    .input-row { display:grid; grid-template-columns:1.5fr 1fr 1fr auto; gap:16px; align-items:end; margin-bottom:24px; }
+    .field { display:flex; flex-direction:column; gap:8px; }
+    .field label { font-family:var(--mono); font-size:10px; color:var(--muted); letter-spacing:1.5px; text-transform:uppercase; }
+    .field input { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:11px 16px; color:var(--white); font-family:var(--mono); font-size:14px; outline:none; transition:border-color 0.2s; }
+    .field input:focus { border-color:var(--teal); background:rgba(0,201,167,0.04); }
+    .field input::placeholder { color:rgba(107,133,160,0.5); }
+    .btn-add { background:var(--teal); color:var(--bg); border:none; border-radius:10px; padding:11px 24px; height:44px; font-family:var(--mono); font-size:13px; font-weight:500; cursor:pointer; transition:all 0.2s; white-space:nowrap; }
+    .btn-add:hover { background:var(--teal2); }
+    .cap-row { display:flex; align-items:center; gap:16px; padding-top:20px; border-top:1px solid var(--border); }
+    .cap-row label { font-family:var(--mono); font-size:11px; color:var(--muted); white-space:nowrap; letter-spacing:1px; }
+    .cap-input { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:10px 16px; color:var(--white); font-family:var(--mono); font-size:14px; outline:none; width:130px; transition:border-color 0.2s; }
+    .cap-input:focus { border-color:var(--teal); }
+    .spacer { flex:1; }
+    .btn-clear { background:transparent; color:var(--muted); border:1px solid rgba(255,255,255,0.1); border-radius:10px; padding:10px 20px; font-family:var(--mono); font-size:12px; cursor:pointer; transition:all 0.2s; }
+    .btn-clear:hover { color:var(--rose); border-color:var(--rose); }
+    .btn-solve { background:var(--amber); color:#1A0A00; border:none; border-radius:10px; padding:10px 32px; font-family:var(--mono); font-size:13px; font-weight:500; cursor:pointer; transition:all 0.2s; }
+    .btn-solve:hover { background:#FFC540; transform:translateY(-1px); box-shadow:0 6px 20px rgba(255,176,32,0.3); }
+    .tbl-wrap { background:var(--card); border:1px solid var(--border); border-radius:20px; overflow:hidden; margin-bottom:24px; }
+    table { width:100%; border-collapse:collapse; }
+    thead th { background:rgba(0,201,167,0.06); font-family:var(--mono); font-size:10px; color:var(--muted); letter-spacing:2px; padding:14px 20px; text-align:left; border-bottom:1px solid var(--border); text-transform:uppercase; }
+    tbody tr { border-bottom:1px solid rgba(0,201,167,0.06); transition:background 0.15s; }
+    tbody tr:last-child { border-bottom:none; }
+    tbody tr:hover { background:rgba(0,201,167,0.03); }
+    tbody td { padding:13px 20px; font-size:14px; }
+    .td-m { font-family:var(--mono); font-size:13px; }
+    .td-ratio { color:var(--teal); font-family:var(--mono); font-size:13px; font-weight:500; }
+    .del-btn { background:rgba(255,79,107,0.1); border:1px solid rgba(255,79,107,0.2); color:var(--rose); border-radius:6px; padding:4px 14px; font-family:var(--mono); font-size:11px; cursor:pointer; transition:all 0.2s; }
+    .del-btn:hover { background:rgba(255,79,107,0.22); }
+    .empty-msg { padding:48px; text-align:center; font-family:var(--mono); font-size:13px; color:var(--muted); }
+    .results-section { margin-top:8px; }
+    .stat-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:24px; }
+    .stat-card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:22px 20px; text-align:center; position:relative; overflow:hidden; }
+    .stat-card::after { content:''; position:absolute; bottom:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--teal),transparent); opacity:0.5; }
+    .stat-val { font-family:var(--head); font-size:36px; letter-spacing:2px; color:var(--teal); margin-bottom:6px; line-height:1; }
+    .stat-val.amber { color:var(--amber); }
+    .stat-val.green { color:#00E87A; }
+    .stat-lbl { font-family:var(--mono); font-size:10px; color:var(--muted); letter-spacing:1.5px; text-transform:uppercase; }
+    .cap-bar-wrap { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:22px 28px; margin-bottom:24px; }
+    .cap-bar-head { display:flex; justify-content:space-between; margin-bottom:14px; }
+    .cap-bar-head span { font-family:var(--mono); font-size:12px; color:var(--muted); letter-spacing:1px; }
+    .cap-bar-head strong { font-family:var(--mono); font-size:12px; color:var(--white); }
+    .cap-track { height:8px; background:rgba(255,255,255,0.05); border-radius:4px; overflow:hidden; }
+    .cap-fill { height:100%; border-radius:4px; background:linear-gradient(90deg,var(--teal),var(--teal2)); transition:width 0.9s cubic-bezier(0.4,0,0.2,1); }
+    .r-items-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(175px,1fr)); gap:14px; margin-bottom:24px; }
+    .r-item { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:20px 18px; position:relative; transition:all 0.35s; animation:fadeUp 0.4s ease forwards; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+    .r-item.full { border-color:rgba(0,232,122,0.3); }
+    .r-item.partial { border-color:rgba(255,176,32,0.3); }
+    .r-item.skipped { opacity:0.28; }
+    .r-badge { position:absolute; top:-9px; right:14px; font-family:var(--mono); font-size:10px; font-weight:500; padding:3px 10px; border-radius:10px; }
+    .badge-full { background:rgba(0,232,122,0.15); color:#00E87A; border:1px solid rgba(0,232,122,0.3); }
+    .badge-partial { background:rgba(255,176,32,0.15); color:var(--amber); border:1px solid rgba(255,176,32,0.3); }
+    .badge-skip { background:rgba(255,79,107,0.1); color:var(--rose); border:1px solid rgba(255,79,107,0.2); }
+    .r-name { font-size:15px; font-weight:700; color:var(--white); margin-bottom:10px; }
+    .r-stat { font-family:var(--mono); font-size:11px; color:var(--muted); margin-bottom:3px; }
+    .r-stat span { color:var(--teal); }
+    .r-bar { height:3px; background:rgba(255,255,255,0.06); border-radius:2px; margin-top:12px; overflow:hidden; }
+    .r-bar-fill { height:100%; border-radius:2px; }
+    .fill-full { background:#00E87A; }
+    .fill-partial { background:var(--amber); }
+    .alloc-wrap { background:var(--card); border:1px solid var(--border); border-radius:20px; overflow:hidden; }
+    .steps-wrap { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+    .step-card { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:30px 26px; position:relative; overflow:hidden; transition:transform 0.2s,border-color 0.2s; }
+    .step-card:hover { transform:translateY(-4px); border-color:rgba(0,201,167,0.3); }
+    .step-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,var(--teal),transparent); }
+    .step-num { font-family:var(--head); font-size:56px; color:rgba(0,201,167,0.1); line-height:1; margin-bottom:16px; letter-spacing:2px; }
+    .step-name { font-size:16px; font-weight:700; color:var(--white); margin-bottom:10px; }
+    .step-text { font-size:13px; color:var(--muted); line-height:1.75; }
+    .step-formula { margin-top:16px; background:rgba(0,201,167,0.07); border:1px solid rgba(0,201,167,0.15); border-radius:8px; padding:10px 14px; font-family:var(--mono); font-size:12px; color:var(--teal); }
+    .cplx-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+    .cplx-card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:28px 20px; text-align:center; position:relative; overflow:hidden; }
+    .cplx-card::before { content:''; position:absolute; inset:0; background:radial-gradient(circle at 50% 0%,rgba(0,201,167,0.07) 0%,transparent 60%); }
+    .cplx-val { font-family:var(--head); font-size:32px; color:var(--amber); margin-bottom:8px; letter-spacing:2px; line-height:1; }
+    .cplx-lbl { font-family:var(--mono); font-size:11px; color:var(--muted); letter-spacing:1px; }
+    footer { position:relative; z-index:1; background:var(--bg2); border-top:1px solid var(--border); padding:32px 48px; display:flex; align-items:center; justify-content:space-between; margin-top:40px; }
+    .foot-left { font-family:var(--mono); font-size:13px; color:var(--muted); display:flex; align-items:center; gap:10px; }
+    .foot-right { font-family:var(--mono); font-size:11px; color:rgba(107,133,160,0.5); letter-spacing:1px; }
+    .toast { position:fixed; bottom:32px; right:32px; z-index:999; background:var(--bg3); border:1px solid var(--border); border-radius:12px; padding:14px 22px; font-family:var(--mono); font-size:13px; color:var(--white); transform:translateY(80px); opacity:0; transition:all 0.3s cubic-bezier(0.4,0,0.2,1); pointer-events:none; }
+    .toast.show { transform:translateY(0); opacity:1; }
+    .toast.error { border-color:rgba(255,79,107,0.4); color:var(--rose); }
+    .toast.success { border-color:rgba(0,201,167,0.35); color:var(--teal); }
+    .err-msg { color:var(--rose); font-family:var(--mono); font-size:12px; margin-top:14px; text-align:center; }
+    @media(max-width:768px) {
+      nav{padding:0 20px;} .nav-links{display:none;} .hero{padding:60px 20px 50px;} h1{font-size:56px;}
+      .section{padding:50px 20px;} .divider{margin:0 20px;} .input-row{grid-template-columns:1fr 1fr;}
+      .stat-grid,.steps-wrap,.cplx-grid{grid-template-columns:1fr 1fr;}
+      .hero-stats{flex-direction:column;gap:20px;}
+      .hero-stat+.hero-stat{border-left:none;padding-left:0;border-top:1px solid var(--border);padding-top:20px;}
+      footer{flex-direction:column;gap:12px;text-align:center;}
+    }
+  </style>
+</head>
+<body>
+  <div class="glow-orb"></div>
+  <div id="root"></div>
+  <div class="toast" id="toast"></div>
+
+  <!-- React + Babel via CDN (no build step needed) -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script type="text/babel">
+    const { useState, useRef, useEffect } = React;
+
+    /* ─── Pure greedy solver ─── */
+    function solveGreedy(inputItems, capacity) {
+      const arr = inputItems.map(i => ({ ...i })).sort((a, b) => b.ratio - a.ratio);
+      let totalValue = 0, remaining = capacity, results = [];
+      for (const item of arr) {
+        if (remaining <= 0) {
+          results.push({ ...item, fraction: 0, valueAdded: 0, weightUsed: 0, status: 'skipped' });
+          continue;
+        }
+        if (item.weight <= remaining) {
+          results.push({ ...item, fraction: 1, valueAdded: item.value, weightUsed: item.weight, status: 'full' });
+          totalValue += item.value; remaining -= item.weight;
+        } else {
+          const fraction = remaining / item.weight;
+          results.push({ ...item, fraction, valueAdded: fraction * item.value, weightUsed: remaining, status: 'partial' });
+          totalValue += fraction * item.value; remaining = 0;
+        }
+      }
+      return { results, totalValue, weightUsed: capacity - remaining };
+    }
+
+    /* ─── Toast helper ─── */
+    function showToast(msg, type = '') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast ' + type;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    /* ─── InputPanel component ─── */
+    function InputPanel({ onAdd, capacity, onCapacityChange, onSolve, onClear }) {
+      const [name, setName] = useState('');
+      const [value, setValue] = useState('');
+      const [weight, setWeight] = useState('');
+      const nameRef = useRef();
+
+      function handleAdd() {
+        const v = parseFloat(value), w = parseFloat(weight);
+        if (!name.trim()) return showToast('Enter a resource name', 'error');
+        if (isNaN(v) || v <= 0) return showToast('Enter a valid value > 0', 'error');
+        if (isNaN(w) || w <= 0) return showToast('Enter a valid weight > 0', 'error');
+        onAdd({ name: name.trim(), value: v, weight: w });
+        setName(''); setValue(''); setWeight('');
+        nameRef.current?.focus();
+        showToast(`"${name.trim()}" added`, 'success');
+      }
+
+      return (
+        <div className="vis-panel">
+          <div className="input-row">
+            <div className="field">
+              <label>Resource Name</label>
+              <input ref={nameRef} type="text" placeholder="e.g. Gold" value={name}
+                onChange={e => setName(e.target.value)}
+                onKeyDown={e => e.key === 'Enter' && handleAdd()} />
+            </div>
+            <div className="field">
+              <label>Value</label>
+              <input type="number" placeholder="e.g. 500" min="0" value={value}
+                onChange={e => setValue(e.target.value)}
+                onKeyDown={e => e.key === 'Enter' && handleAdd()} />
+            </div>
+            <div className="field">
+              <label>Weight</label>
+              <input type="number" placeholder="e.g. 10" min="0.01" step="0.01" value={weight}
+                onChange={e => setWeight(e.target.value)}
+                onKeyDown={e => e.key === 'Enter' && handleAdd()} />
+            </div>
+            <button className="btn-add" onClick={handleAdd}>+ Add</button>
+          </div>
+          <div className="cap-row">
+            <label>Knapsack Capacity</label>
+            <input className="cap-input" type="number" placeholder="50" min="0.01" step="0.01"
+              value={capacity} onChange={e => onCapacityChange(e.target.value)} />
+            <div className="spacer" />
+            <button className="btn-clear" onClick={onClear}>Clear All</button>
+            <button className="btn-solve" onClick={onSolve}>▶ Solve</button>
+          </div>
+        </div>
+      );
+    }
+
+    /* ─── ItemsTable component ─── */
+    function ItemsTable({ items, onDelete }) {
+      return (
+        <div className="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Resource</th><th>Value</th>
+                <th>Weight</th><th>Efficiency (V/W)</th><th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.length === 0
+                ? <tr><td colSpan="6"><div className="empty-msg">No resources yet — add some above ↑</div></td></tr>
+                : items.map((it, i) => (
+                  <tr key={it.id}>
+                    <td className="td-m" style={{ color: 'var(--muted)' }}>{i + 1}</td>
+                    <td style={{ fontWeight: 700 }}>{it.name}</td>
+                    <td className="td-m">{it.value.toFixed(2)}</td>
+                    <td className="td-m">{it.weight.toFixed(2)}</td>
+                    <td className="td-ratio">{it.ratio.toFixed(2)}</td>
+                    <td><button className="del-btn" onClick={() => onDelete(it.id)}>Remove</button></td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      );
+    }
+
+    /* ─── ResultCard component ─── */
+    function ResultCard({ r, idx }) {
+      const barRef = useRef();
+      useEffect(() => {
+        const t = setTimeout(() => {
+          if (barRef.current) barRef.current.style.width = (r.fraction * 100).toFixed(1) + '%';
+        }, 150 + idx * 80);
+        return () => clearTimeout(t);
+      }, []);
+      const badge = r.status === 'full'
+        ? <span className="r-badge badge-full">100%</span>
+        : r.status === 'partial'
+          ? <span className="r-badge badge-partial">{(r.fraction * 100).toFixed(0)}%</span>
+          : <span className="r-badge badge-skip">0%</span>;
+      const fillCls = r.status === 'full' ? 'fill-full' : r.status === 'partial' ? 'fill-partial' : '';
+      return (
+        <div className={`r-item ${r.status}`} style={{ animationDelay: idx * 80 + 'ms' }}>
+          {badge}
+          <div className="r-name">{r.name}</div>
+          <div className="r-stat">Value: <span>{r.value.toFixed(2)}</span></div>
+          <div className="r-stat">Weight: <span>{r.weight.toFixed(2)}</span></div>
+          <div className="r-stat">Ratio: <span>{r.ratio.toFixed(2)}</span></div>
+          <div className="r-stat">Added: <span>+{r.valueAdded.toFixed(2)}</span></div>
+          <div className="r-bar">
+            <div className={`r-bar-fill ${fillCls}`} ref={barRef} style={{ width: 0, transition: 'width 1s cubic-bezier(0.4,0,0.2,1)' }} />
+          </div>
+        </div>
+      );
+    }
+
+    /* ─── Results section component ─── */
+    function Results({ solution, capacity }) {
+      if (!solution) return null;
+      const { results, totalValue, weightUsed } = solution;
+      const pct = Math.min(100, (weightUsed / capacity) * 100);
+      const selectedCount = results.filter(r => r.status !== 'skipped').length;
+      const statusColor = { full: '#00E87A', partial: 'var(--amber)', skipped: 'var(--muted)' };
+      const statusText = { full: 'Full', partial: 'Partial', skipped: 'Skipped' };
+
+      return (
+        <div className="results-section">
+          <div style={{ margin: '36px 0 20px' }}>
+            <div className="sec-label">Allocation Result</div>
+            <div className="sec-title">Solution Output</div>
+          </div>
+
+          <div className="stat-grid">
+            <div className="stat-card"><div className="stat-val amber">{totalValue.toFixed(2)}</div><div className="stat-lbl">Maximum Value</div></div>
+            <div className="stat-card"><div className="stat-val">{weightUsed.toFixed(2)}</div><div className="stat-lbl">Weight Used</div></div>
+            <div className="stat-card"><div className="stat-val">{selectedCount}</div><div className="stat-lbl">Items Selected</div></div>
+            <div className="stat-card"><div className="stat-val green">Optimal</div><div className="stat-lbl">Solution Quality</div></div>
+          </div>
+
+          <CapacityBar weightUsed={weightUsed} capacity={capacity} pct={pct} />
+
+          <div className="r-items-grid">
+            {results.map((r, i) => <ResultCard key={r.id} r={r} idx={i} />)}
+          </div>
+
+          <div className="alloc-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Resource</th><th>Efficiency (V/W)</th><th>Weight Taken</th>
+                  <th>Value Added</th><th>Fraction</th><th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {results.map(r => (
+                  <tr key={r.id}>
+                    <td style={{ fontWeight: 700 }}>{r.name}</td>
+                    <td className="td-ratio">{r.ratio.toFixed(2)}</td>
+                    <td className="td-m">{r.weightUsed.toFixed(2)}</td>
+                    <td className="td-m" style={{ color: 'var(--amber)' }}>+{r.valueAdded.toFixed(2)}</td>
+                    <td className="td-m">{(r.fraction * 100).toFixed(1)}%</td>
+                    <td><span style={{ color: statusColor[r.status], fontFamily: 'var(--mono)', fontSize: 12, fontWeight: 700 }}>{statusText[r.status]}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      );
+    }
+
+    /* ─── Capacity Bar ─── */
+    function CapacityBar({ weightUsed, capacity, pct }) {
+      const fillRef = useRef();
+      useEffect(() => {
+        const t = setTimeout(() => { if (fillRef.current) fillRef.current.style.width = pct.toFixed(1) + '%'; }, 100);
+        return () => clearTimeout(t);
+      }, [pct]);
+      return (
+        <div className="cap-bar-wrap">
+          <div className="cap-bar-head">
+            <span>Capacity Utilization</span>
+            <strong>{weightUsed.toFixed(2)} / {capacity} units</strong>
+          </div>
+          <div className="cap-track">
+            <div ref={fillRef} className="cap-fill" style={{ width: 0 }} />
+          </div>
+        </div>
+      );
+    }
+
+    /* ─── Main App ─── */
+    let _id = 1;
+    const SAMPLES = [
+      { name: 'Platinum', value: 800, weight: 15 },
+      { name: 'Gold',     value: 500, weight: 10 },
+      { name: 'Diamond',  value: 900, weight: 25 },
+      { name: 'Silver',   value: 300, weight: 20 },
+      { name: 'Bronze',   value: 150, weight: 30 },
+    ].map(s => ({ id: _id++, ...s, ratio: s.value / s.weight }));
+
+    function App() {
+      const [items, setItems]       = useState(SAMPLES);
+      const [capacity, setCapacity] = useState('50');
+      const [solution, setSolution] = useState(null);
+      const visRef = useRef();
+
+      function handleAdd(item) {
+        setItems(prev => [...prev, { id: _id++, ...item, ratio: item.value / item.weight }]);
+        setSolution(null);
+      }
+
+      function handleDelete(id) {
+        setItems(prev => prev.filter(i => i.id !== id));
+        setSolution(null);
+      }
+
+      function handleClear() {
+        setItems([]); setSolution(null); showToast('Cleared', '');
+      }
+
+      function handleSolve() {
+        if (!items.length) return showToast('Add at least one resource', 'error');
+        const cap = parseFloat(capacity);
+        if (isNaN(cap) || cap <= 0) return showToast('Enter a valid capacity > 0', 'error');
+        const result = solveGreedy(items, cap);
+        setSolution(result);
+        showToast(`Solved! Max value = ${result.totalValue.toFixed(2)}`, 'success');
+        setTimeout(() => visRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+      }
+
+      return (
+        <>
+          <nav>
+            <div className="nav-logo">
+              <div className="dot" />
+              KNAPSACK<span style={{ color: 'var(--teal)' }}>ALGO</span>
+            </div>
+            <div className="nav-links">
+              <a onClick={() => document.getElementById('visualizer')?.scrollIntoView({ behavior: 'smooth' })}>Visualizer</a>
+              <a onClick={() => document.getElementById('algorithm')?.scrollIntoView({ behavior: 'smooth' })}>Algorithm</a>
+              <a onClick={() => document.getElementById('complexity')?.scrollIntoView({ behavior: 'smooth' })}>Complexity</a>
+            </div>
+            <div className="nav-pill">Greedy · O(n log n)</div>
+          </nav>
+
+          <div className="hero">
+            <div className="hero-eyebrow">Design &amp; Analysis of Algorithms</div>
+            <h1><span className="t1">Fractional</span><span className="t2">Knapsack</span></h1>
+            <p className="hero-desc">Add resources, set your capacity, and watch the greedy algorithm find the maximum-value allocation — in real time.</p>
+            <div className="hero-ctas">
+              <button className="cta-primary" onClick={() => document.getElementById('visualizer')?.scrollIntoView({ behavior: 'smooth' })}>▶ Try Visualizer</button>
+              <button className="cta-secondary" onClick={() => document.getElementById('algorithm')?.scrollIntoView({ behavior: 'smooth' })}>How It Works</button>
+            </div>
+            <div className="hero-stats">
+              <div className="hero-stat"><div className="hero-stat-val">100%</div><div className="hero-stat-lbl">Optimal guarantee</div></div>
+              <div className="hero-stat"><div className="hero-stat-val">O(n log n)</div><div className="hero-stat-lbl">Time complexity</div></div>
+              <div className="hero-stat"><div className="hero-stat-val">O(n)</div><div className="hero-stat-lbl">Space complexity</div></div>
+              <div className="hero-stat"><div className="hero-stat-val">Greedy</div><div className="hero-stat-lbl">Algorithm paradigm</div></div>
+            </div>
+          </div>
+
+          <hr className="divider" />
+
+          <section className="section" id="visualizer" ref={visRef}>
+            <div style={{ marginBottom: 36 }}>
+              <div className="sec-label">Interactive Demo</div>
+              <div className="sec-title">Knapsack Visualizer</div>
+              <div className="sec-desc">Enter resources with their value and weight. Set capacity and solve to see the optimal allocation.</div>
+            </div>
+
+            <InputPanel onAdd={handleAdd} capacity={capacity}
+              onCapacityChange={setCapacity} onSolve={handleSolve} onClear={handleClear} />
+            <ItemsTable items={items} onDelete={handleDelete} />
+            <Results solution={solution} capacity={parseFloat(capacity) || 0} />
+          </section>
+
+          <hr className="divider" />
+
+          <section className="section" id="algorithm">
+            <div style={{ marginBottom: 40 }}>
+              <div className="sec-label">How It Works</div>
+              <div className="sec-title">Algorithm Steps</div>
+              <div className="sec-desc">The greedy paradigm — always pick the most efficient resource first. Provably optimal for the fractional case.</div>
+            </div>
+            <div className="steps-wrap">
+              {[
+                { num: '01', name: 'Compute Efficiency Ratio', text: 'For every resource, calculate how much value you receive per unit of weight. This efficiency score drives every greedy decision.', formula: 'ratio = value ÷ weight' },
+                { num: '02', name: 'Sort Descending', text: 'Sort all resources from the highest ratio to the lowest. This guarantees the most valuable option is considered at every step.', formula: 'sort by ratio (high → low)' },
+                { num: '03', name: 'Greedy Fill Loop', text: 'Iterate through the sorted list. Take each item fully if it fits. If not, take a fraction to fill the remaining capacity, then stop.', formula: 'fraction = remaining ÷ weight' },
+              ].map(s => (
+                <div className="step-card" key={s.num}>
+                  <div className="step-num">{s.num}</div>
+                  <div className="step-name">{s.name}</div>
+                  <div className="step-text">{s.text}</div>
+                  <div className="step-formula">{s.formula}</div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <hr className="divider" />
+
+          <section className="section" id="complexity">
+            <div style={{ marginBottom: 40 }}>
+              <div className="sec-label">Performance</div>
+              <div className="sec-title">Complexity Analysis</div>
+            </div>
+            <div className="cplx-grid">
+              {[
+                { val: 'O(n log n)', lbl: 'Time Complexity' },
+                { val: 'O(n)',       lbl: 'Space Complexity' },
+                { val: '100%',      lbl: 'Optimal Guarantee' },
+                { val: 'Greedy',    lbl: 'Algorithm Paradigm' },
+              ].map(c => (
+                <div className="cplx-card" key={c.lbl}>
+                  <div className="cplx-val">{c.val}</div>
+                  <div className="cplx-lbl">{c.lbl}</div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <footer>
+            <div className="foot-left">
+              <span style={{ color: 'var(--teal)' }}>⚖</span>
+              <span><span style={{ color: 'var(--teal)' }}>KnapsackAlgo</span> · Fractional Knapsack Visualizer</span>
+            </div>
+            <div className="foot-right">Design &amp; Analysis of Algorithms · React JSX · April 2026</div>
+          </footer>
+        </>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

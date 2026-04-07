@@ -1,0 +1,82 @@
+* {
+    .card.partial .badge {
+        background: #f4c27c;
+    }
+
+    .icon {
+        font-size: 35px;
+        margin-bottom: 10px;
+    }
+
+    .card h4 {
+        font-size: 30px;
+        margin-bottom: 10px;
+    }
+
+    .card p {
+        font-size: 22px;
+        color: #555;
+        margin-top: 6px;
+    }
+
+    .ratio {
+        color: #3857b7 !important;
+        font-weight: bold;
+    }
+
+    .progress-box {
+        background: white;
+        padding: 30px;
+        border-radius: 18px;
+        border: 1px solid #ddd;
+        margin-bottom: 35px;
+    }
+
+    .progress-top {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 20px;
+        font-size: 28px;
+    }
+
+    .progress-bar {
+        height: 18px;
+        background: #ddd;
+        border-radius: 20px;
+    }
+
+    .progress-fill {
+        height: 100%;
+        width: 0;
+        background: linear-gradient(to right, #2f4b97, #7096f0);
+        border-radius: 20px;
+    }
+
+    .result-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+    }
+
+    .result-card {
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 18px;
+        text-align: center;
+        padding: 35px 20px;
+    }
+
+    .result-card h3 {
+        font-size: 60px;
+        color: #263a73;
+    }
+
+    .result-card p {
+        margin-top: 10px;
+        font-size: 26px;
+        color: #555;
+    }
+
+    .green h3 {
+        color: green;
+    }
